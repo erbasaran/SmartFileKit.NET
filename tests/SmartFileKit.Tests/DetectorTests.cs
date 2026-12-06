@@ -117,7 +117,7 @@ namespace SmartFileKit.Tests
         [Fact]
         public void Detect_NullOrEmpty_ShouldReturnNull()
         {
-            Assert.Null(FormatDetector.Detect((byte[])null));
+            Assert.Null(FormatDetector.Detect((byte[])null!));
             Assert.Null(FormatDetector.Detect(new byte[0]));
         }
 

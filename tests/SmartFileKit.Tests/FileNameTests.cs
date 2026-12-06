@@ -61,7 +61,7 @@ namespace SmartFileKit.Tests
         [InlineData("   ", "file")]
         [InlineData("/", "file")]
         [InlineData("???", "file")]
-        public void Sanitize_ShouldReturnFallbackForEmptyNames(string input, string expected)
+        public void Sanitize_ShouldReturnFallbackForEmptyNames(string? input, string expected)
         {
             var result = FileName.Sanitize(input);
             Assert.Equal(expected, result);

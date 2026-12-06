@@ -1,4 +1,8 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/SmartFileKit.Sample/SmartFileKit.Sample.csproj" />
   </Folder>

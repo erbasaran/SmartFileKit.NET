@@ -10,6 +10,16 @@ namespace SmartFileKit.Security
     /// </summary>
     public static class OfficeMetadata
     {
+        private static readonly XmlReaderSettings SecureXmlSettings = new XmlReaderSettings
+        {
+            DtdProcessing = DtdProcessing.Prohibit,
+            XmlResolver = null,
+            MaxCharactersInDocument = 1024 * 1024, // 1 MB safety cap against XML/ZIP bomb DoS
+            MaxCharactersFromEntities = 0,
+            IgnoreComments = true,
+            IgnoreProcessingInstructions = true
+        };
+
         /// <summary>
         /// Reads core and extended properties from seekable Office files (.docx, .xlsx, .pptx) without external libraries.
         /// Does not close the stream and resets its position if seekable.
@@ -43,9 +53,10 @@ namespace SmartFileKit.Security
                     {
                         isValid = true;
                         using (var entryStream = coreEntry.Open())
+                        using (var xmlReader = XmlReader.Create(entryStream, SecureXmlSettings))
                         {
-                            var doc = new XmlDocument();
-                            doc.Load(entryStream);
+                            var doc = new XmlDocument { XmlResolver = null };
+                            doc.Load(xmlReader);
 
                             var nsmgr = new XmlNamespaceManager(doc.NameTable);
                             nsmgr.AddNamespace("cp", "http://schemas.openxmlformats.org/package/2006/metadata/core-properties");
@@ -74,9 +85,10 @@ namespace SmartFileKit.Security
                     if (appEntry != null)
                     {
                         using (var entryStream = appEntry.Open())
+                        using (var xmlReader = XmlReader.Create(entryStream, SecureXmlSettings))
                         {
-                            var doc = new XmlDocument();
-                            doc.Load(entryStream);
+                            var doc = new XmlDocument { XmlResolver = null };
+                            doc.Load(xmlReader);
 
                             var nsmgr = new XmlNamespaceManager(doc.NameTable);
                             nsmgr.AddNamespace("ep", "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties");

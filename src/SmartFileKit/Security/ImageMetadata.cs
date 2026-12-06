@@ -135,6 +135,7 @@ namespace SmartFileKit.Security
                 int lenLow = stream.ReadByte();
                 if (lenHigh == -1 || lenLow == -1) break;
                 int len = (lenHigh << 8) | lenLow;
+                if (len < 2) break; // Invalid JPEG segment length; prevents negative seek / infinite loop
 
                 // SOF markers (Start of Frame)
                 // C0-CF except C4 (DHT), C8 (JPG extensions), CC (DAC)

@@ -321,6 +321,45 @@ namespace SmartFileKit.Tests
             }
         }
 
+        [Fact]
+        public void OfficeMetadata_Read_ShouldRejectDtdXxePayloadSafely()
+        {
+            using (var ms = new MemoryStream())
+            {
+                using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, true))
+                {
+                    var coreEntry = archive.CreateEntry("docProps/core.xml");
+                    using (var writer = new StreamWriter(coreEntry.Open()))
+                    {
+                        writer.Write(@"<?xml version=""1.0"" encoding=""utf-8""?>
+<!DOCTYPE foo [ <!ENTITY xxe SYSTEM ""file:///etc/passwd""> ]>
+<cp:coreProperties xmlns:cp=""http://schemas.openxmlformats.org/package/2006/metadata/core-properties""
+                    xmlns:dc=""http://purl.org/dc/elements/1.1/"">
+  <dc:creator>&xxe;</dc:creator>
+</cp:coreProperties>");
+                    }
+                }
+
+                ms.Position = 0;
+                var meta = OfficeMetadata.Read(ms);
+
+                Assert.False(meta.IsValid);
+                Assert.Null(meta.Author);
+            }
+        }
+
+        [Fact]
+        public void ImageMetadata_Read_MalformedJpegWithZeroSegmentLength_ShouldReturnInvalidWithoutLooping()
+        {
+            byte[] malformedJpeg = new byte[] { 0xFF, 0xD8, 0xFF, 0xE1, 0x00, 0x00 };
+
+            using (var ms = new MemoryStream(malformedJpeg))
+            {
+                var meta = ImageMetadata.Read(ms);
+                Assert.False(meta.IsValid);
+            }
+        }
+
         private class NonSeekableStream : Stream
         {
             private readonly Stream _inner;
